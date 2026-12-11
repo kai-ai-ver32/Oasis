@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CirclePlay, HelpCircle, Sprout, Video } from "lucide-react";
+import { ArrowRight, HelpCircle, Sprout } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ImagePlaceholder } from "@/components/oasis/image-placeholder";
 import { PageShell, SoftCard } from "@/components/oasis/page-shell";
 import { plants } from "@/lib/mock-data";
 import { useLang, type Localized } from "@/lib/i18n";
@@ -16,13 +15,11 @@ import { common } from "@/lib/nav";
 
 const copy = {
   faqs: { en: "FAQs", es: "Preguntas Frecuentes" },
-  videos: { en: "Videos", es: "Videos" },
   passports: { en: "Plant Passports", es: "Pasaportes de Plantas" },
   passportsSub: {
     en: "Scan the QR code by each bed, or pick a plant below to learn all about it.",
     es: "Escanea el código QR junto a cada cama, o elige una planta para aprender todo sobre ella.",
   },
-  min: { en: "min", es: "min" },
 };
 
 const faqs: { q: Localized; a: Localized }[] = [
@@ -70,15 +67,6 @@ const faqs: { q: Localized; a: Localized }[] = [
   },
 ];
 
-const videos: { title: Localized; minutes: number; tint: string }[] = [
-  { title: { en: "How to water a garden bed", es: "Cómo regar una cama de jardín" }, minutes: 3, tint: "from-sky-200 to-sky-50" },
-  { title: { en: "From seed to sprout", es: "De semilla a brote" }, minutes: 5, tint: "from-lime-200 to-lime-50" },
-  { title: { en: "What do soil sensors do?", es: "¿Qué hacen los sensores de suelo?" }, minutes: 4, tint: "from-emerald-200 to-emerald-50" },
-  { title: { en: "Harvesting tomatoes", es: "Cosechando tomates" }, minutes: 2, tint: "from-red-200 to-red-50" },
-  { title: { en: "Why plants need sunlight", es: "Por qué las plantas necesitan luz" }, minutes: 4, tint: "from-amber-200 to-amber-50" },
-  { title: { en: "Making compost", es: "Cómo hacer composta" }, minutes: 6, tint: "from-stone-300 to-stone-50" },
-];
-
 export default function LearningPage() {
   const { t } = useLang();
 
@@ -99,33 +87,6 @@ export default function LearningPage() {
             </AccordionItem>
           ))}
         </Accordion>
-      </SoftCard>
-
-      <SoftCard className="px-8 py-6">
-        <h2 className="flex items-center gap-3 text-4xl font-bold">
-          <Video className="size-8" aria-hidden />
-          {t(copy.videos)}
-        </h2>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {videos.map((v, i) => (
-            <button
-              key={i}
-              type="button"
-              className="group overflow-hidden rounded-2xl text-left ring-1 ring-border transition-shadow hover:shadow-md"
-            >
-              <ImagePlaceholder className="aspect-video" tint={v.tint} label="">
-                <CirclePlay
-                  className="absolute size-14 text-white drop-shadow transition-transform group-hover:scale-110"
-                  aria-hidden
-                />
-                <span className="absolute right-2 bottom-2 rounded bg-black/60 px-1.5 text-xs text-white">
-                  {v.minutes} {t(copy.min)}
-                </span>
-              </ImagePlaceholder>
-              <p className="p-3 font-medium">{t(v.title)}</p>
-            </button>
-          ))}
-        </div>
       </SoftCard>
 
       <SoftCard className="px-8 py-6">

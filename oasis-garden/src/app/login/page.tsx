@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageToggle } from "@/components/oasis/language-toggle";
 import { OasisLogo } from "@/components/oasis/oasis-logo";
+import { useAccess } from "@/lib/access";
 import { useLang } from "@/lib/i18n";
 
 const copy = {
@@ -49,6 +50,7 @@ const copy = {
 export default function LoginPage() {
   const { t } = useLang();
   const router = useRouter();
+  const { setMode } = useAccess();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +61,7 @@ export default function LoginPage() {
     setError(null);
     setIsLoading(true);
     // TODO(real build): supabase.auth.signInWithPassword({ email, password })
+    setMode("member");
     setTimeout(() => router.push("/dashboard"), 500);
   }
 

@@ -11,13 +11,12 @@ import {
   NotebookPen,
   QrCode,
 } from "lucide-react";
-import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { AuroraBackground } from "@/components/aceternity/aurora-background";
 import { BentoGrid, BentoGridItem } from "@/components/aceternity/bento-grid";
-import { TextGenerateEffect } from "@/components/aceternity/text-generate-effect";
 import { LanguageToggle } from "@/components/oasis/language-toggle";
 import { OasisLogo } from "@/components/oasis/oasis-logo";
+import { useAccess } from "@/lib/access";
 import { useLang, type Localized } from "@/lib/i18n";
 
 const copy = {
@@ -53,7 +52,8 @@ const features: {
 ];
 
 export default function LandingPage() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
+  const { setMode } = useAccess();
 
   return (
     <div className="min-h-svh bg-background">
@@ -65,20 +65,13 @@ export default function LandingPage() {
       </header>
 
       <AuroraBackground className="h-auto min-h-[88svh] px-5 pt-28 pb-16">
-        <motion.div
-          initial={{ opacity: 0, y: 32 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2, duration: 0.8, ease: "easeInOut" }}
-          className="relative z-10 flex max-w-3xl flex-col items-center gap-6 text-center"
-        >
+        <div className="relative z-10 flex max-w-3xl flex-col items-center gap-6 text-center">
           <span className="rounded-full bg-white/70 px-4 py-1.5 text-sm font-bold ring-1 ring-primary/10 backdrop-blur">
             {t(copy.eyebrow)}
           </span>
-          <TextGenerateEffect
-            key={lang}
-            words={t(copy.headline)}
-            className="text-5xl leading-tight font-extrabold tracking-tight sm:text-7xl"
-          />
+          <h1 className="text-5xl leading-tight font-extrabold tracking-tight sm:text-7xl">
+            {t(copy.headline)}
+          </h1>
           <p className="max-w-2xl text-lg text-primary/80 sm:text-xl">{t(copy.sub)}</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="h-12 rounded-xl px-6 text-base font-bold">
@@ -92,10 +85,12 @@ export default function LandingPage() {
               variant="outline"
               className="h-12 rounded-xl bg-white/80 px-6 text-base font-bold"
             >
-              <Link href="/dashboard">{t(copy.explore)}</Link>
+              <Link href="/garden" onClick={() => setMode("guest")}>
+                {t(copy.explore)}
+              </Link>
             </Button>
           </div>
-        </motion.div>
+        </div>
       </AuroraBackground>
     </div>
   );

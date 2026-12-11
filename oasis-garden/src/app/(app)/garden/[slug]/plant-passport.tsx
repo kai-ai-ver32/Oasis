@@ -7,7 +7,7 @@ import { ArrowLeft, Droplets, Lightbulb, Printer, Shovel, Sprout, Sun, Thermomet
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProgressCircle } from "@/components/tremor/ProgressCircle";
-import { ImagePlaceholder } from "@/components/oasis/image-placeholder";
+import { PlantPhoto } from "@/components/oasis/plant-photo";
 import { PageShell, SoftCard } from "@/components/oasis/page-shell";
 import { StatusPill } from "@/components/oasis/status";
 import { getBed, getPlant, initialObservations } from "@/lib/mock-data";
@@ -68,7 +68,7 @@ export function PlantPassport({ slug }: { slug: string }) {
 
       <SoftCard className="overflow-hidden" data-print-hide>
         <div className="grid md:grid-cols-2">
-          <ImagePlaceholder className="min-h-64" tint={plant.tint} />
+          <PlantPhoto plant={plant} className="min-h-64" />
           <div className="flex flex-col justify-center gap-3 p-8">
             <p className="text-sm font-bold tracking-widest text-muted-foreground uppercase">
               {t(copy.passport)}

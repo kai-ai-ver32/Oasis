@@ -73,7 +73,12 @@ export type Plant = {
   bed: BedId;
   count: number;
   lastHarvestLbs: number;
-  /** tailwind gradient used by the image placeholder */
+  /**
+   * Photo for this plant, used on the Our Garden card AND the Plant Passport page.
+   * Upload the file to `public/plants/` with this exact name to replace the placeholder.
+   */
+  image: string;
+  /** tailwind gradient used by the placeholder until the photo is uploaded */
   tint: string;
   intro: Localized;
   care: {
@@ -88,6 +93,7 @@ export type Plant = {
 export const plants: Plant[] = [
   {
     slug: "tomatoes",
+    image: "/plants/tomatoes.jpg",
     name: { en: "Tomatoes", es: "Tomates" },
     bed: 1,
     count: 7,
@@ -122,6 +128,7 @@ export const plants: Plant[] = [
   },
   {
     slug: "green-peppers",
+    image: "/plants/green-peppers.jpg",
     name: { en: "Green Peppers", es: "Pimientos Verdes" },
     bed: 2,
     count: 10,
@@ -156,6 +163,7 @@ export const plants: Plant[] = [
   },
   {
     slug: "red-peppers",
+    image: "/plants/red-peppers.jpg",
     name: { en: "Red Peppers", es: "Pimientos Rojos" },
     bed: 3,
     count: 10,
@@ -190,6 +198,7 @@ export const plants: Plant[] = [
   },
   {
     slug: "carrots",
+    image: "/plants/carrots.jpg",
     name: { en: "Carrots", es: "Zanahorias" },
     bed: 4,
     count: 12,

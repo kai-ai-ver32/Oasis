@@ -26,8 +26,8 @@ export const navItems: NavItem[] = [
   { href: "/observations", label: { en: "Observations", es: "Observaciones" }, icon: NotebookPen },
   { href: "/sensors", label: { en: "Sensors", es: "Sensores" }, icon: Radio },
   { href: "/volunteering", label: { en: "Volunteering", es: "Voluntariado" }, icon: Hand },
-  { href: "/contributions", label: { en: "Contributions", es: "Contribuciones" }, icon: HandHeart },
   { href: "/learning", label: { en: "Learning", es: "Aprendizaje" }, icon: BookOpen },
+  { href: "/contributions", label: { en: "Contributions", es: "Contribuciones" }, icon: HandHeart },
 ];
 
 export function findNavItem(pathname: string) {
@@ -50,4 +50,7 @@ export const common = {
   volunteer: { en: "Volunteer", es: "Voluntario" },
   sharedAccount: { en: "Shared account", es: "Cuenta compartida" },
   learnMore: { en: "learn more at", es: "más información en" },
+  guest: { en: "Guest", es: "Invitado" },
+  exploring: { en: "Exploring the garden", es: "Explorando el jardín" },
+  logIn: { en: "Log in", es: "Entrar" },
 } satisfies Record<string, Localized>;
