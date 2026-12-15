@@ -18,6 +18,7 @@ import { LanguageToggle } from "@/components/oasis/language-toggle";
 import { OasisLogo } from "@/components/oasis/oasis-logo";
 import { useAccess } from "@/lib/access";
 import { useLang } from "@/lib/i18n";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const copy = {
   back: { en: "Back", es: "Volver" },
@@ -32,6 +33,10 @@ const copy = {
   forgotHint: {
     en: "Ask the Oasis volunteer coordinator for the shared password.",
     es: "Pide la contraseña compartida a la coordinadora de voluntarios de Oasis.",
+  },
+  invalid: {
+    en: "Email or password is incorrect.",
+    es: "El correo o la contraseña son incorrectos.",
   },
   submit: { en: "Login", es: "Entrar" },
   loading: { en: "Logging in...", es: "Entrando..." },
@@ -56,13 +61,39 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setIsLoading(true);
-    // TODO(real build): supabase.auth.signInWithPassword({ email, password })
-    setMode("member");
-    setTimeout(() => router.push("/dashboard"), 500);
+
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (signInError) {
+        throw signInError;
+      }
+
+      const response = await fetch("/api/auth/me", { cache: "no-store" });
+      const result = (await response.json()) as {
+        role?: "admin" | "user" | null;
+        error?: string;
+      };
+
+      if (!response.ok || (result.role !== "admin" && result.role !== "user")) {
+        throw new Error(result.error ?? "Could not verify the login.");
+      }
+
+      setMode("member");
+      router.push("/dashboard");
+    } catch {
+      setError(t(copy.invalid));
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
