@@ -40,10 +40,6 @@ const copy = {
   },
   submit: { en: "Login", es: "Entrar" },
   loading: { en: "Logging in...", es: "Entrando..." },
-  prototype: {
-    en: "Prototype: any email and password will work — nothing is checked yet.",
-    es: "Prototipo: cualquier correo y contraseña funcionan; todavía no se verifica nada.",
-  },
 };
 
 /**
@@ -162,10 +158,6 @@ export default function LoginPage() {
               </form>
             </CardContent>
           </Card>
-          <p className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {t(copy.prototype)}
-          </p>
         </div>
       </main>
     </div>
