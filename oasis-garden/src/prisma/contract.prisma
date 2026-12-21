@@ -19,3 +19,125 @@ model Post {
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
 }
+
+// ------------------------------------------------------------------
+// Garden data
+//
+// Every garden table has row-level security turned on with no
+// policies (`@@rls`). That blocks the public Supabase REST API (which
+// anyone holding the publishable key can call), while the Next.js
+// server, which connects as the database owner, can still read and
+// write. All access checks happen in src/lib/data/*.
+//
+// User-entered text is stored once, in whatever language it was typed
+// in. The optional `...Es` columns hold a Spanish version when we
+// have one (the seed data does), and the UI falls back to the main
+// column when they are empty.
+//
+// Photos live in the private Supabase Storage bucket `garden-photos`;
+// `photoPath` is the object path inside that bucket.
+// ------------------------------------------------------------------
+
+enum TaskPriority {
+  @@type("pg/text@1")
+  normal = "normal"
+  high   = "high"
+}
+
+enum ObservationStage {
+  @@type("pg/text@1")
+  seed    = "seed"
+  growth  = "growth"
+  harvest = "harvest"
+}
+
+/// Bulletin-board tasks on the Tasks page.
+model Task {
+  id          Uuid               @id @onCreate(uuid(7))
+  title       String
+  titleEs     String?
+  /// Garden beds 1-4. Empty means a general task.
+  beds        Int[]
+  priority    TaskPriority
+  done        Boolean            @default(false)
+  completedBy String?
+  completedAt DateTime?
+  /// true when the task was created from sensor readings
+  auto        Boolean            @default(false)
+  photoPath   String?
+  createdBy   String?
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  @@map("garden_task")
+  @@index([done])
+  @@rls
+}
+
+/// Cards on the Observations board. A photo also shows up in the gallery.
+model Observation {
+  id        Uuid               @id @onCreate(uuid(7))
+  stage     ObservationStage
+  plant     String
+  plantEs   String?
+  title     String
+  titleEs   String?
+  note      String
+  noteEs    String?
+  tags      String[]
+  tagsEs    String[]
+  author    String
+  photoPath String?
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  @@map("garden_observation")
+  @@index([createdAt])
+  @@rls
+}
+
+/// Photos uploaded straight to the Observations > Gallery tab.
+model GalleryPhoto {
+  id         Uuid               @id @onCreate(uuid(7))
+  caption    String
+  captionEs  String?
+  photoPath  String
+  uploadedBy String?
+  createdAt  temporal.CreatedAt
+
+  @@map("garden_gallery_photo")
+  @@index([createdAt])
+  @@rls
+}
+
+/// One row per logged volunteer shift.
+model VolunteerEntry {
+  id         Uuid               @id @onCreate(uuid(7))
+  name       String
+  activity   String
+  activityEs String?
+  hours      Float
+  /// calendar day of the shift, e.g. "2026-12-21"
+  workedOn   Date
+  createdAt  temporal.CreatedAt
+
+  @@map("garden_volunteer_entry")
+  @@index([workedOn])
+  @@rls
+}
+
+/// Produce harvested and shared with families (Contributions page).
+model Harvest {
+  id          Uuid               @id @onCreate(uuid(7))
+  crop        String
+  cropEs      String?
+  pounds      Float
+  /// calendar day of the harvest, e.g. "2026-12-21"
+  harvestedOn Date
+  loggedBy    String?
+  createdAt   temporal.CreatedAt
+
+  @@map("garden_harvest")
+  @@index([harvestedOn])
+  @@rls
+}

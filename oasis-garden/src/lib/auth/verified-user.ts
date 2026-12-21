@@ -7,6 +7,8 @@ export async function getVerifiedUser() {
   const { data, error } = await supabase.auth.getUser();
 
   if (error) {
+    // No login cookie at all (a guest): not an error, just nobody signed in.
+    if (error.name === "AuthSessionMissingError") return null;
     throw new Error("Supabase could not verify the current user.");
   }
 

@@ -20,6 +20,7 @@ import { OasisLogo } from "@/components/oasis/oasis-logo";
 import { canAccess, homeFor, useAccess } from "@/lib/access";
 import { useLang } from "@/lib/i18n";
 import { common, findNavItem, navItems } from "@/lib/nav";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -83,9 +84,12 @@ export function AppSidebar() {
             </div>
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
+                // end the real Supabase session too, not just the browser's access flag
+                await createSupabaseBrowserClient().auth.signOut().catch(() => {});
                 signOut();
                 router.push("/");
+                router.refresh();
               }}
               className="rounded-lg p-2 text-primary hover:bg-accent"
               aria-label={t(common.signOut)}

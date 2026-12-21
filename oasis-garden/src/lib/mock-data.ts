@@ -1,14 +1,23 @@
 /**
- * Mock data for the rapid prototype. Nothing here touches Supabase/Prisma.
+ * Static garden content that isn't in the database (yet).
+ *
+ * - Beds + sensor readings: mock values until the sensors are installed.
+ * - Plants: Plant Passport content, edited here in code.
+ * - Families served: no data source yet.
+ *
+ * Tasks, observations, photos, volunteer hours and harvests now live in
+ * Supabase (see src/prisma/contract.prisma and src/lib/data/garden.ts).
  * Human-readable fields are `{ en, es }` so the language switch works.
  */
+import type { BedId, ObservationStage } from "@/lib/garden-types";
 import type { Localized } from "@/lib/i18n";
+
+export type { BedId };
 
 /* ------------------------------------------------------------------ */
 /* Beds                                                                */
 /* ------------------------------------------------------------------ */
 
-export type BedId = 1 | 2 | 3 | 4;
 export type HealthStatus = "good" | "warning" | "critical";
 
 export type Bed = {
@@ -236,92 +245,8 @@ export const plants: Plant[] = [
 export const getPlant = (slug: string) => plants.find((p) => p.slug === slug);
 
 /* ------------------------------------------------------------------ */
-/* Tasks                                                               */
-/* ------------------------------------------------------------------ */
-
-export type Task = {
-  id: string;
-  title: Localized;
-  beds: BedId[];
-  priority: "high" | "normal";
-  done: boolean;
-  completedBy?: string;
-  completedAt?: Localized;
-  /** true when the task was generated from sensor data */
-  auto?: boolean;
-};
-
-export const initialTasks: Task[] = [
-  {
-    id: "t1",
-    title: {
-      en: "Water the tomatoes and basil in Bed 1.",
-      es: "Regar los tomates y la albahaca en la Cama 1.",
-    },
-    beds: [1],
-    priority: "high",
-    done: false,
-    auto: true,
-  },
-  {
-    id: "t2",
-    title: { en: "Trim weeds in Bed 2", es: "Quitar la maleza en la Cama 2" },
-    beds: [2],
-    priority: "normal",
-    done: false,
-  },
-  {
-    id: "t3",
-    title: {
-      en: "Harvest produce in Beds 3 & 4",
-      es: "Cosechar en las Camas 3 y 4",
-    },
-    beds: [3, 4],
-    priority: "normal",
-    done: false,
-  },
-  {
-    id: "t4",
-    title: {
-      en: "Sweep up spilled soil by the shed",
-      es: "Barrer la tierra derramada junto al cobertizo",
-    },
-    beds: [],
-    priority: "normal",
-    done: true,
-    completedBy: "Maria",
-    completedAt: { en: "Yesterday", es: "Ayer" },
-  },
-  {
-    id: "t5",
-    title: {
-      en: "Add mulch around the pepper plants",
-      es: "Agregar mantillo alrededor de los pimientos",
-    },
-    beds: [2, 3],
-    priority: "normal",
-    done: true,
-    completedBy: "Jordan",
-    completedAt: { en: "2 days ago", es: "Hace 2 días" },
-  },
-];
-
-/* ------------------------------------------------------------------ */
 /* Observations                                                        */
 /* ------------------------------------------------------------------ */
-
-export type ObservationStage = "seed" | "growth" | "harvest";
-
-export type Observation = {
-  id: string;
-  stage: ObservationStage;
-  plant: Localized;
-  title: Localized;
-  note: Localized;
-  tags: Localized[];
-  time: Localized;
-  author: string;
-};
 
 export const stageLabels: Record<ObservationStage, Localized> = {
   seed: { en: "Seed Planting", es: "Siembra" },
@@ -329,148 +254,11 @@ export const stageLabels: Record<ObservationStage, Localized> = {
   harvest: { en: "Harvest & Maintenance", es: "Cosecha y Mantenimiento" },
 };
 
-const today915: Localized = { en: "Today at 9:15 AM", es: "Hoy a las 9:15 AM" };
-
-export const initialObservations: Observation[] = [
-  {
-    id: "o1",
-    stage: "seed",
-    plant: { en: "Zucchini", es: "Calabacita" },
-    title: { en: "Seedling Sprouting Stage", es: "Etapa de Germinación" },
-    note: {
-      en: "Seeds germinated after 14 days. Six of eight seeds have sprouted.",
-      es: "Las semillas germinaron después de 14 días. Seis de ocho semillas brotaron.",
-    },
-    tags: [
-      { en: "Seedling", es: "Plántula" },
-      { en: "Watered", es: "Regado" },
-    ],
-    time: today915,
-    author: "Student",
-  },
-  {
-    id: "o2",
-    stage: "growth",
-    plant: { en: "Heirloom Tomato", es: "Tomate Criollo" },
-    title: { en: "Flowering & Pruning", es: "Floración y Poda" },
-    note: {
-      en: "First yellow blooms appearing on the two tallest plants. Removed suckers.",
-      es: "Aparecen las primeras flores amarillas en las dos plantas más altas. Se quitaron los brotes.",
-    },
-    tags: [{ en: "Blooming", es: "Floreciendo" }],
-    time: today915,
-    author: "Student",
-  },
-  {
-    id: "o3",
-    stage: "growth",
-    plant: { en: "Basil", es: "Albahaca" },
-    title: { en: "Leaves Filling Out", es: "Hojas Creciendo" },
-    note: {
-      en: "Pinched off the flower buds so the plant keeps making leaves.",
-      es: "Se cortaron los botones de flor para que la planta siga dando hojas.",
-    },
-    tags: [{ en: "Pruned", es: "Podado" }],
-    time: { en: "Yesterday at 4:30 PM", es: "Ayer a las 4:30 PM" },
-    author: "Volunteer",
-  },
-  {
-    id: "o4",
-    stage: "harvest",
-    plant: { en: "Strawberry", es: "Fresa" },
-    title: { en: "Berry Picking", es: "Recolección de Fresas" },
-    note: {
-      en: "Harvested 1.5 lbs of strawberries for this week's family pickup.",
-      es: "Se cosecharon 1.5 lbs de fresas para la entrega a familias de esta semana.",
-    },
-    tags: [{ en: "Harvest", es: "Cosecha" }],
-    time: today915,
-    author: "Student",
-  },
-  {
-    id: "o5",
-    stage: "harvest",
-    plant: { en: "String Beans", es: "Ejotes" },
-    title: { en: "Bean Picking", es: "Recolección de Ejotes" },
-    note: {
-      en: "Harvested 2 lbs of string beans. Plants still flowering.",
-      es: "Se cosecharon 2 lbs de ejotes. Las plantas siguen floreciendo.",
-    },
-    tags: [{ en: "Harvest", es: "Cosecha" }],
-    time: today915,
-    author: "Student",
-  },
-];
-
-export const galleryPhotos: { id: string; caption: Localized; tint: string }[] = [
-  { id: "g1", caption: { en: "Bed 1 tomatoes", es: "Tomates cama 1" }, tint: "from-red-100 to-orange-50" },
-  { id: "g2", caption: { en: "First zucchini sprouts", es: "Primeros brotes de calabacita" }, tint: "from-lime-100 to-green-50" },
-  { id: "g3", caption: { en: "Harvest day", es: "Día de cosecha" }, tint: "from-amber-100 to-yellow-50" },
-  { id: "g4", caption: { en: "New compost bin", es: "Nuevo compostero" }, tint: "from-stone-200 to-stone-50" },
-  { id: "g5", caption: { en: "Kids planting carrots", es: "Niños sembrando zanahorias" }, tint: "from-orange-100 to-amber-50" },
-  { id: "g6", caption: { en: "Basil in bloom", es: "Albahaca en flor" }, tint: "from-emerald-100 to-green-50" },
-  { id: "g7", caption: { en: "Pepper plants staked", es: "Pimientos con estacas" }, tint: "from-green-100 to-lime-50" },
-  { id: "g8", caption: { en: "Sensor installed in Bed 2", es: "Sensor instalado en cama 2" }, tint: "from-sky-100 to-cyan-50" },
-];
-
 /* ------------------------------------------------------------------ */
-/* Volunteer log                                                       */
+/* Families served                                                     */
 /* ------------------------------------------------------------------ */
 
-export type VolunteerEntry = {
-  id: string;
-  name: string;
-  activity: Localized;
-  hours: number;
-  date: Localized;
-};
-
-export const initialVolunteerLog: VolunteerEntry[] = [
-  {
-    id: "v1",
-    name: "Maria",
-    activity: { en: "Watering Plants", es: "Regar las plantas" },
-    hours: 1,
-    date: { en: "Mon", es: "lun" },
-  },
-  {
-    id: "v2",
-    name: "Jordan",
-    activity: { en: "Planting Seeds", es: "Sembrar semillas" },
-    hours: 2,
-    date: { en: "Tue", es: "mar" },
-  },
-  {
-    id: "v3",
-    name: "Ms. Lopez's class",
-    activity: { en: "Watching Over Garden", es: "Cuidar el jardín" },
-    hours: 5,
-    date: { en: "Wed", es: "mié" },
-  },
-];
-
-/* ------------------------------------------------------------------ */
-/* Harvest & donations                                                 */
-/* ------------------------------------------------------------------ */
-
-export const harvestByCrop: { name: Localized; lbs: number }[] = [
-  { name: { en: "Tomatoes", es: "Tomates" }, lbs: 18.4 },
-  { name: { en: "Green peppers", es: "Pimientos verdes" }, lbs: 12.1 },
-  { name: { en: "Red peppers", es: "Pimientos rojos" }, lbs: 9.6 },
-  { name: { en: "Carrots", es: "Zanahorias" }, lbs: 8.2 },
-  { name: { en: "String beans", es: "Ejotes" }, lbs: 6.5 },
-  { name: { en: "Basil", es: "Albahaca" }, lbs: 2.3 },
-];
-
-export const harvestByMonth: { month: Localized; lbs: number }[] = [
-  { month: { en: "Jun", es: "jun" }, lbs: 4 },
-  { month: { en: "Jul", es: "jul" }, lbs: 11 },
-  { month: { en: "Aug", es: "ago" }, lbs: 16 },
-  { month: { en: "Sep", es: "sep" }, lbs: 14 },
-  { month: { en: "Oct", es: "oct" }, lbs: 7 },
-  { month: { en: "Nov", es: "nov" }, lbs: 10 },
-];
-
+/** No data source yet: update by hand. */
 export const familiesServedThisMonth = 23;
 
 /* ------------------------------------------------------------------ */

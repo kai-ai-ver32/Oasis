@@ -51,3 +51,35 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
     </PageShell>
   );
 }
+
+const expired = {
+  title: { en: "Please log in again", es: "Vuelve a iniciar sesión" },
+  body: {
+    en: "Your login has expired or couldn't be checked, so garden records are hidden. Log in again to keep going.",
+    es: "Tu sesión expiró o no se pudo verificar, así que los registros del jardín están ocultos. Vuelve a iniciar sesión para continuar.",
+  },
+};
+
+/**
+ * Shown by server pages when the browser thinks it's logged in but the
+ * server can't find a valid Supabase session (e.g. it expired).
+ */
+export function SignInAgain() {
+  const { t } = useLang();
+  return (
+    <PageShell className="flex justify-center pt-16">
+      <SoftCard className="flex max-w-lg flex-col items-center gap-4 px-8 py-10 text-center">
+        <span className="grid size-14 place-items-center rounded-2xl bg-accent">
+          <Lock className="size-7" aria-hidden />
+        </span>
+        <h2 className="text-3xl font-bold">{t(expired.title)}</h2>
+        <p className="text-muted-foreground">{t(expired.body)}</p>
+        <Button asChild size="lg" className="mt-2 h-11 rounded-xl px-5 font-bold">
+          <Link href="/login">
+            {t(copy.login)} <ArrowRight aria-hidden />
+          </Link>
+        </Button>
+      </SoftCard>
+    </PageShell>
+  );
+}

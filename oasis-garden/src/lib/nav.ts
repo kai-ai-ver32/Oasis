@@ -22,7 +22,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { href: "/dashboard", label: { en: "Dashboard", es: "Inicio" }, icon: LayoutGrid },
   { href: "/garden", label: { en: "Our Garden", es: "Nuestro Jardín" }, icon: Sprout },
-  { href: "/tasks", label: { en: "Tasks", es: "Tareas" }, icon: ListChecks, badge: 3 },
+  { href: "/tasks", label: { en: "Tasks", es: "Tareas" }, icon: ListChecks },
   { href: "/observations", label: { en: "Observations", es: "Observaciones" }, icon: NotebookPen },
   { href: "/sensors", label: { en: "Sensors", es: "Sensores" }, icon: Radio },
   { href: "/volunteering", label: { en: "Volunteering", es: "Voluntariado" }, icon: Hand },
@@ -38,12 +38,18 @@ export function findNavItem(pathname: string) {
 
 /** Small shared UI strings used across pages. */
 export const common = {
-  prototypeToast: {
-    en: "Saved (prototype — nothing is stored yet)",
-    es: "Guardado (prototipo: todavía no se guarda nada)",
+  saved: { en: "Saved", es: "Guardado" },
+  saving: { en: "Saving…", es: "Guardando…" },
+  deleted: { en: "Deleted", es: "Eliminado" },
+  delete: { en: "Delete", es: "Eliminar" },
+  deleteConfirm: {
+    en: "Delete this for everyone? This can't be undone.",
+    es: "¿Eliminar esto para todos? No se puede deshacer.",
   },
   cancel: { en: "Cancel", es: "Cancelar" },
   save: { en: "Save", es: "Guardar" },
+  justNow: { en: "Just now", es: "Ahora mismo" },
+  openPhoto: { en: "Open photo", es: "Abrir foto" },
   bed: { en: "Bed", es: "Cama" },
   allBeds: { en: "General", es: "General" },
   signOut: { en: "Sign out", es: "Cerrar sesión" },

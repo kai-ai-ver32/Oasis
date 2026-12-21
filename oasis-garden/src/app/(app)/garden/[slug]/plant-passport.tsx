@@ -10,7 +10,10 @@ import { ProgressCircle } from "@/components/tremor/ProgressCircle";
 import { PlantPhoto } from "@/components/oasis/plant-photo";
 import { PageShell, SoftCard } from "@/components/oasis/page-shell";
 import { StatusPill } from "@/components/oasis/status";
-import { getBed, getPlant, initialObservations } from "@/lib/mock-data";
+import type { PlantNote } from "@/lib/data/garden";
+import { formatWhen } from "@/lib/format";
+import { pick } from "@/lib/garden-types";
+import { getBed, getPlant } from "@/lib/mock-data";
 import { useLang } from "@/lib/i18n";
 
 const copy = {
@@ -35,12 +38,16 @@ const copy = {
   },
   print: { en: "Print QR code", es: "Imprimir código QR" },
   notes: { en: "Recent notes", es: "Notas recientes" },
+  noNotes: {
+    en: "No notes about this plant yet. Volunteers add them on the Observations page.",
+    es: "Todavía no hay notas sobre esta planta. Los voluntarios las agregan en la página de Observaciones.",
+  },
 };
 
 const subscribe = () => () => {};
 
-export function PlantPassport({ slug }: { slug: string }) {
-  const { t } = useLang();
+export function PlantPassport({ slug, notes }: { slug: string; notes: PlantNote[] }) {
+  const { t, lang } = useLang();
   const plant = getPlant(slug)!;
   const bed = getBed(plant.bed);
   const url = useSyncExternalStore(
@@ -142,12 +149,14 @@ export function PlantPassport({ slug }: { slug: string }) {
           <SoftCard className="p-6">
             <h3 className="text-xl font-bold">{t(copy.notes)}</h3>
             <ul className="mt-4 space-y-3">
-              {initialObservations.slice(0, 2).map((o) => (
+              {notes.length === 0 && <li className="text-sm text-muted-foreground">{t(copy.noNotes)}</li>}
+              {notes.map((o) => (
                 <li key={o.id} className="rounded-xl bg-muted/60 p-4">
-                  <p className="font-bold">{t(o.title)}</p>
-                  <p className="text-sm text-muted-foreground">{t(o.note)}</p>
+                  <p className="font-bold">{pick(lang, o.title, o.titleEs)}</p>
+                  {o.note && <p className="text-sm text-muted-foreground">{pick(lang, o.note, o.noteEs)}</p>}
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {t(o.time)} · {o.author}
+                    {formatWhen(o.createdAt, lang)}
+                    {o.author && ` · ${o.author}`}
                   </p>
                 </li>
               ))}
