@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Clock, Droplets, HeartHandshake, ListChecks, Sprout } from "lucide-react";
+import { ArrowRight, Circle, Clock, Droplets, HeartHandshake, ListChecks, Sprout } from "lucide-react";
 import { AreaChart } from "@/components/tremor/AreaChart";
 import { PageShell, SoftCard } from "@/components/oasis/page-shell";
 import { StatusPill } from "@/components/oasis/status";
-import { beds, initialObservations, moistureSeries } from "@/lib/mock-data";
+import { beds, initialTasks, moistureSeries } from "@/lib/mock-data";
 import { useLang } from "@/lib/i18n";
 
 const copy = {
@@ -26,7 +26,12 @@ const copy = {
   },
   bed: { en: "Bed", es: "Cama" },
   moisture: { en: "Moisture", es: "Humedad" },
-  recent: { en: "Recent observations", es: "Observaciones recientes" },
+  todo: { en: "To-do list", es: "Lista de pendientes" },
+  todoSub: { en: "What still needs doing in the garden", es: "Lo que falta por hacer en el jardín" },
+  doFirst: { en: "Do first", es: "Primero" },
+  general: { en: "General", es: "General" },
+  beds: { en: "Beds", es: "Camas" },
+  goToTasks: { en: "Go to tasks", es: "Ir a tareas" },
   viewAll: { en: "View all", es: "Ver todo" },
 };
 
@@ -41,6 +46,7 @@ export default function DashboardPage() {
   ];
 
   const moistureKey = t(copy.moisture);
+  const openTasks = initialTasks.filter((task) => !task.done);
 
   return (
     <PageShell className="space-y-6">
@@ -123,29 +129,49 @@ export default function DashboardPage() {
           </div>
         </SoftCard>
 
-        <SoftCard className="flex flex-col p-6">
-          <h3 className="text-lg font-bold">{t(copy.recent)}</h3>
-          <ul className="mt-4 flex-1 space-y-3">
-            {initialObservations.slice(0, 4).map((o) => (
-              <li key={o.id} className="rounded-xl bg-muted/60 p-3">
-                <p className="flex items-center gap-2 font-bold">
-                  <Sprout className="size-4" aria-hidden />
-                  {t(o.plant)}
-                </p>
-                <p className="text-sm">{t(o.title)}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t(o.time)} · {o.author}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/observations"
-            className="mt-4 inline-flex items-center gap-1 text-sm font-medium hover:underline"
-          >
-            {t(copy.viewAll)} <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </SoftCard>
+        {/* Read-only preview of the to-do list — the whole card opens the Tasks page. */}
+        <Link
+          href="/tasks"
+          className="group rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <SoftCard className="flex h-full flex-col p-6 transition-shadow group-hover:shadow-md">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="flex items-center gap-2 text-lg font-bold">
+                  <ListChecks className="size-5" aria-hidden />
+                  {t(copy.todo)}
+                </h3>
+                <p className="text-sm text-muted-foreground">{t(copy.todoSub)}</p>
+              </div>
+              <span className="rounded-md bg-amber-100 px-2 py-0.5 text-sm font-bold text-amber-800">
+                {openTasks.length}
+              </span>
+            </div>
+            <ul className="mt-4 flex-1 space-y-3">
+              {openTasks.map((task) => (
+                <li key={task.id} className="flex items-start gap-3 rounded-xl bg-muted/60 p-3">
+                  <Circle className="mt-0.5 size-5 shrink-0 text-primary/40" aria-hidden />
+                  <div className="min-w-0">
+                    <p className="font-bold">{t(task.title)}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      {task.priority === "high" && (
+                        <span className="rounded bg-amber-100 px-1.5 py-0.5 font-bold text-amber-800">
+                          {t(copy.doFirst)}
+                        </span>
+                      )}
+                      {task.beds.length === 0
+                        ? t(copy.general)
+                        : `${task.beds.length === 1 ? t(copy.bed) : t(copy.beds)} ${task.beds.join(" & ")}`}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium group-hover:underline">
+              {t(copy.goToTasks)} <ArrowRight className="size-4" aria-hidden />
+            </span>
+          </SoftCard>
+        </Link>
       </div>
     </PageShell>
   );

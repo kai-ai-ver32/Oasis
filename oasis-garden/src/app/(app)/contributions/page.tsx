@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { HandHeart, Scale, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BarChart } from "@/components/tremor/BarChart";
@@ -8,8 +9,16 @@ import { ImagePlaceholder } from "@/components/oasis/image-placeholder";
 import { PageShell, SoftCard } from "@/components/oasis/page-shell";
 import { familiesServedThisMonth, harvestByCrop, harvestByMonth } from "@/lib/mock-data";
 import { useLang } from "@/lib/i18n";
+import { useImageFallback } from "@/lib/use-image-fallback";
 
-const DONATE_URL = "https://www.oasisnj.org/";
+const DONATE_URL = "https://oasisnj.org/donate/";
+
+/**
+ * Background photo for the top of this page.
+ * Upload it as `public/oasisnj.jpg` (change this path if you use another name).
+ * Until the file exists, the gray "(IMAGE HERE)" placeholder from the Figma shows.
+ */
+const HERO_IMAGE = "/oasisnj.jpg";
 
 const copy = {
   heading: { en: "Come Support Us!", es: "¡Ven a Apoyarnos!" },
@@ -32,15 +41,34 @@ const copy = {
 
 export default function ContributionsPage() {
   const { t } = useLang();
+  const { failed: heroFailed, imgRef: heroRef, onError: onHeroError } = useImageFallback();
   const total = harvestByCrop.reduce((s, c) => s + c.lbs, 0);
   const lbsKey = t(copy.lbs);
   const monthly = harvestByMonth.map((m) => ({ month: t(m.month), [lbsKey]: m.lbs }));
 
   return (
     <div>
-      <section className="overflow-hidden rounded-tr-3xl bg-gradient-to-b from-[#d6d6d6] to-background">
-        <ImagePlaceholder className="h-72 bg-none" />
-        <PageShell className="pt-0 pb-10">
+      <section
+        className={`relative overflow-hidden rounded-tr-3xl ${heroFailed ? "bg-gradient-to-b from-[#d6d6d6] to-background" : ""}`}
+      >
+        {!heroFailed && (
+          <>
+            <Image
+              ref={heroRef}
+              src={HERO_IMAGE}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover"
+              onError={onHeroError}
+            />
+            {/* fades the photo into the page so the text below stays readable */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,transparent_30%,rgb(250_248_240/0.85)_60%,var(--background)_100%)]" />
+          </>
+        )}
+        {heroFailed ? <ImagePlaceholder className="h-72 bg-none" /> : <div className="h-72" />}
+        <PageShell className="relative pt-0 pb-10">
           <h2 className="text-5xl font-bold">{t(copy.heading)}</h2>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed">{t(copy.body)}</p>
           <Button
